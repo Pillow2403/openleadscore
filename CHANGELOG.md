@@ -5,9 +5,7 @@ All notable changes to this project are recorded here. The format follows
 [Semantic Versioning](https://semver.org/). Scoring rule changes are recorded in
 [docs/rule_changes.md](docs/rule_changes.md).
 
-## [0.1.0]
-
-<!-- The date is set when v0.1.0 is tagged. -->
+## [0.1.0] - 2026-11-27
 
 The first release: the framework, three example rulesets, an offline quickstart and guides. Research of
 real websites with an LLM has been tested offline and on public leads.
