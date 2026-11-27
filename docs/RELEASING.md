@@ -2,7 +2,7 @@
 
 Releases are built and published by `.github/workflows/release.yml`. The package goes to PyPI
 through [trusted publishing](https://docs.pypi.org/trusted-publishers/): GitHub proves the
-workflow's identity to PyPI, so no PyPI token or secret is stored anywhere.
+workflow's identity to PyPI, so no PyPI token or secret is stored anywhere (ADR-0023).
 
 ## Steps
 
