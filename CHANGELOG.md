@@ -50,6 +50,8 @@ real websites with an LLM has been tested offline and on public leads.
   installed package; package metadata (URLs, classifiers, keywords; the empty extras are gone
   until a connector needs one); CI builds the sdist and wheel, runs `twine check` and runs the
   installed wheel outside the repository.
+- **Releases** (`docs/RELEASING.md`): a tag `vX.Y.Z` builds and checks the package and publishes
+  it to PyPI through trusted publishing, with no PyPI token; the tag must match the version.
 - **Guides**: `docs/quickstart.md`, `docs/writing-a-ruleset.md`, `docs/writing-a-connector.md`,
   `docs/writing-a-discovery-provider.md`, `docs/running-on-real-data.md` (BL-020).
 
