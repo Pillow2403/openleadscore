@@ -1,0 +1,312 @@
+# Wig and hair system wholesale: a 1:1 port of the scoring rules of an earlier production system.
+# Parity is proven by a differential test against that system's scorer (docs/rule_changes.md
+# R-01). One deliberate change since: events dated after as_of no longer count (R-02).
+#
+# Fit verifiers and keywords: a 1:1 port of the same system's checks of LLM answers (R-03), with
+# the keyword patterns copied verbatim. The US region is the production behaviour; the EU region
+# adds the languages and currencies of a European trial.
+
+profile: wig_wholesale
+description: Wholesale supplier of wigs and hair systems scoring hair businesses.
+
+fit_fields:
+  business_type:
+    question: "What type of business is this?"
+    type: enum
+    values: [wig_specialist, full_service_salon, barbershop, beauty_supply,
+             hair_loss_clinic, mens_hair_system, other]
+    unknown_allowed: true
+    verifiers:
+      - min_confidence: {min: 0.6}
+      - require_evidence: {}
+  competitor_brands:
+    question: "Which of these brands' wigs or toppers does the business sell?"
+    type: multi_enum
+    values: [Aderans, Ellen Wille, Jon Renau]      # Rene of Paris intentionally not listed
+    verifiers:
+      - min_confidence: {min: 0.6}
+      - sales_pages_only: {exclude_url_parts: [/blog, /news, /article, /post, /press]}
+      - brand_sold: {training_ref: training_words, seller_ref: sell_words, care_ref: care_words,
+                     wig_ref: wig_words, wig_care_ref: wig_care_words}
+      - quote_in_page:
+          name_patterns:     # the quote must name the brand; also "Ellen Willie"
+            Aderans: '\baderans\b'
+            Ellen Wille: '\bellen[\s\-_.]*wil+i?e\b'
+            Jon Renau: '\bjon[\s\-_.]*renau\b'
+  association_member:
+    question: >-
+      Does the business's own website clearly state that it is a member of a hair or hair-loss
+      association (for example American Hair Loss Council or Transitions International Group)?
+    type: enum
+    values: ["yes", "no"]
+    verifiers:
+      - min_confidence: {min: 0.6}
+      - quote_in_page: {values: ["yes"], page_signals: true}   # text, or a link or logo
+  competitor_site:       # not scored: "yes" excludes the lead (fit_exclusions, R-08)
+    question: >-
+      Does this website belong to Aderans, Ellen Wille or Jon Renau (or their branch or
+      subsidiary) itself, rather than a reseller?
+    type: enum
+    values: ["yes", "no"]
+    verifiers:
+      - min_confidence: {min: 0.6}
+      - quote_in_page: {values: ["yes"]}   # text only: links and logos do not count
+  segment:
+    question: "Which market segment does the business serve?"
+    type: enum
+    values: [luxury_medical, discount_budget, neutral]
+    verifiers:
+      - accept_without_evidence: {values: [neutral]}
+      - min_confidence: {min: 0.6}
+      - require_evidence: {}
+      - luxury_medical_evidence: {value: luxury_medical, set_to: neutral, min_price: 1200,
+                                  medical_ref: medical_words, insurance_ref: insurance_words,
+                                  insurance_action_ref: insurance_action_words}
+      - reject_seasonal_sale: {value: discount_budget, set_to: neutral, sale_ref: sale_words,
+                               budget_ref: budget_words}
+      - other_neutral: {field: business_type, equals: other, set_to: neutral}
+      - default_when_known: {field: business_type, set_to: neutral}
+  google_rating:
+    type: number
+    source: discovery:google_places   # not LLM
+    enabled: false                    # no Places provider yet (BL-007)
+
+regions:       # US: the production behaviour; EU: a European trial (dev only)
+  US:
+    languages: [en]
+    prices: us_dollar
+    # US leads are matched by these exact values only (not "California", not an ISO lookup).
+    country_names: [us, usa, u.s., u.s.a., united states, united states of america]
+  # EU is a trial configuration: never validated in production, and no
+  # European hair associations are recognised yet (links and logos match US associations only).
+  EU:
+    languages: [en, de, fr, it, es, nl, pl]
+    prices: multi_currency
+    countries: [AT, BE, BG, HR, CY, CZ, DK, EE, FI, FR, DE, GR, HU, IE, IT, LV, LT, LU, MT, NL,
+                PL, PT, RO, SK, SI, ES, SE, GB, CH, "NO", IS]   # EU27, UK, CH, Norway ("NO" quoted: YAML), IS
+
+page_scan:     # what to look for in downloaded pages besides the text (ported 1:1)
+  link_words:  # industry words for related pages, added to the generic words in code
+    shop:
+      - {lang: "*", words: [wig, hair-system, topper, perucke, perücke, perruque, peluca, parrucc,
+                            pruik, peruk, zweithaar, ウィッグ]}
+      - {lang: de, words: [perücken, peruecken, zweithaar, haarersatz, haarteil, toupet]}
+      - {lang: fr, words: [perruques, postiche, complément capillaire]}
+      - {lang: it, words: [parrucche, protesi capillar]}
+      - {lang: es, words: [pelucas, postizo]}
+      - {lang: nl, words: [pruiken, haarwerk]}
+      - {lang: pl, words: [peruki, peruka]}
+  mentions: {field: competitor_brands, max_per_value: 5, snippet_chars: 120}
+  associations:   # links to these domains, or logos naming the association
+    domains:
+      ahlc.org: American Hair Loss Council
+      transitionshair.org: Transitions International Group
+      transitionshairlosscenters.com: Transitions International Group
+    name_patterns:
+      American Hair Loss Council: 'american[\s\-_.]*hair[\s\-_.]*loss[\s\-_.]*council|\bahlc\b'
+      Transitions International Group: '\btransitions[\s\-_.]*(international|hair[\s\-_.]*loss)'
+    max_per_page: 5
+
+keywords:   # regular expressions, matched on lower-case text; one entry per language
+  sell_words:   # words showing the shop sells the brand
+    - {lang: en, pattern: '\b(authorized|dealers?|retailers?|stockists?|carr(y|ies|ied|ying)|lines?|collections?|partner(s|ed)? with)\b|\bwe (offer|sell)\b.{0,80}\b(wigs?|toppers?|hair ?pieces?)\b'}
+    - {lang: de, pattern: '\b(führ(en|t)|sortiment|kollektion(en)?|(fach|vertrags)?händler|autorisiert\w*|wir (bieten|verkaufen))\b'}
+    - {lang: fr, pattern: '\b(nous (proposons|vendons)|collections?|revendeurs?|distribu(e|ons|teurs?)|agréé\w*)\b'}
+    - {lang: it, pattern: '\b(collezion[ei]|rivenditor[ei]|distributor[ei]|vendiamo|proponiamo|offriamo|autorizzat\w+)\b'}
+    - {lang: es, pattern: '\b(colecci(ón|on|ones)|distribuidor(es)?|vendemos|ofrecemos|autorizad\w+)\b'}
+    - {lang: nl, pattern: '\b(assortiment|collecties?|verkooppunt|wij (bieden|verkopen|voeren)|geautoriseerd\w*)\b'}
+    - {lang: pl, pattern: '\b(kolekcj\w+|asortyment\w*|oferujemy|sprzedajemy|dystrybutor\w*|autoryzowan\w+|sprzedawc\w+)\b'}
+  training_words:   # training and certification
+    - {lang: en, pattern: '\b(certified|certification|certificate|trained|training|courses?|class(es)?|education|educator|seminars?|workshops?)\b'}
+    - {lang: de, pattern: '\b(zertifizier\w*|zertifikat\w*|schulung\w*|ausbildung\w*|weiterbildung\w*|seminar(e|en)?|kurs(e|en)?)\b'}
+    - {lang: fr, pattern: '\b(certifié\w*|certification|certificat|formations?|formé\w*)\b'}
+    - {lang: it, pattern: '\b(certificat[oaie]|certificazion[ei]|formazione|cors[oi])\b'}
+    - {lang: es, pattern: '\b(certificad[oa]s?|certificaci(ón|on)|formaci(ón|on)|cursos?)\b'}
+    - {lang: nl, pattern: '\b(gecertificeerd\w*|certificaat|opleiding\w*|cursus\w*)\b'}
+    - {lang: pl, pattern: '\b(certyfikat\w*|certyfikowan\w+|szkoleni\w+|kurs\w*)\b'}
+  care_words:   # care products and accessories
+    - {lang: en, pattern: '\b(care|spray|shampoo|conditioner|brush(es)?|combs?|adhesives?|glue|remover|serum|mousse|lotion|cleanser|detangler|foam|stands?|mannequins?|accessor(y|ies))\b'}
+    - {lang: de, pattern: '\b(\w*pflege\w*|shampoos?|spülung\w*|bürste\w*|kämme?|kleber\w*|zubehör|schaum|ständer)\b'}
+    - {lang: fr, pattern: '\b(soins?|shampooings?|après-shampooing|brosses?|peignes?|colles?|accessoires?)\b'}
+    - {lang: it, pattern: '\b(cura|balsamo|spazzol[ae]|pettin[ei]|adesiv[oi]|accessori)\b'}
+    - {lang: es, pattern: '\b(champú|champu|acondicionador|cepillos?|peines?|adhesivos?|accesorios?|cuidados?)\b'}
+    - {lang: nl, pattern: '\b(verzorging\w*|borstels?|kammen|lijm)\b'}
+    - {lang: pl, pattern: '\b(pielęgnacj\w+|szampon\w*|odżywk\w+|szczotk\w+|grzebie\w+|klej\w*|akcesori\w+)\b'}
+  wig_words:   # wig products
+    - {lang: en, pattern: '\b(wigs?|toppers?|hair ?pieces?|wiglets?|hair systems?)\b'}
+    - {lang: de, pattern: '\b(perücken?|peruecken?|zweithaar|haarteile?|haarersatz|toupets?)\b'}
+    - {lang: fr, pattern: '\b(perruques?|postiches?|compléments? capillaires?)\b'}
+    - {lang: it, pattern: '\b(parrucc(a|he)|toupet|protesi capillar[ei])\b'}
+    - {lang: es, pattern: '\b(pelucas?|postizos?|pr(ó|o)tesis capilar(es)?)\b'}
+    - {lang: nl, pattern: '\b(pruik(en)?|haarwerk(en)?|haarstuk(ken)?)\b'}
+    - {lang: pl, pattern: '\b(peruk(a|i|ę|er)?)\b'}
+  wig_care_words:   # "wig care" does not name a wig product
+    - {lang: en, pattern: '\bwig care\b'}
+    - {lang: de, pattern: '\bperücken[- ]pflege\b'}
+    - {lang: fr, pattern: '\bsoins? (pour|des|de) perruques?\b'}
+    - {lang: it, pattern: '\bcura (della|delle|per) parrucc(a|he)\b'}
+    - {lang: es, pattern: '\bcuidados? (de|para) (la |las )?pelucas?\b'}
+    - {lang: nl, pattern: '\bpruik(en)? verzorging\b'}
+    - {lang: pl, pattern: '\bpielęgnacj\w+ peruk\w*\b'}
+  insurance_words:   # insurance
+    - {lang: en, pattern: '\b(insurance|medicare|medicaid)\b'}
+    - {lang: [de, fr, it, es, nl, pl], pattern: '\b(kranken(kasse|kassen|versicherung\w*)|sécurité sociale|assurance maladie|mutuelles?|servizio sanitario|ssn|asl|seguridad social|mutuas?|aseguradoras?|zorgverzeker\w+|ziekenfonds|nfz)\b'}
+    - {lang: de, pattern: '\b(kranken(kasse|kassen)\w*|allen? kassen|(ihrer?|jeweiligen) kasse)\b'}
+    - {lang: fr, pattern: '\b(cpam|cnam|caisse primaire|carte vitale)\b'}
+    - {lang: it, pattern: '\b(a?usl|ulss|sistema sanitario)\b'}
+    - {lang: es, pattern: '\b(seguros? m(é|e)dicos?|seguro de salud|sanidad)\b'}
+    - {lang: nl, pattern: '\b(\w*verzekering(en)?|verzekeraars?|mutualiteit\w*)\b'}
+    - {lang: pl, pattern: '\bnarodow\w+ fundusz\w* zdrowia\b'}
+  insurance_action_words:   # what the shop does with insurance
+    - {lang: en, pattern: '\b(accepts?|accepted|bill(s|ed|ing)?|claims?|fil(e|es|ed|ing)|submit(s|ted|ting)?|paperwork|reimburs\w*|in-network|cranial prosthes[ei]s|(registered|approved) provider)\b'}
+    - {lang: de, pattern: '\b(zuschuss\w*|kostenübernahme|übernimmt|übernehmen|erstatt\w*|abrechn\w*|antrag)\b'}
+    - {lang: fr, pattern: '\b(rembours\w*|pris(e)? en charge|prothèses? capillaires?)\b'}
+    - {lang: it, pattern: '\b(rimbors\w*|convenzionat\w*|protesi capillar[ei]|protesi tricologic\w+)\b'}
+    - {lang: es, pattern: '\b(reembols\w*|subvenci\w*|pr(ó|o)tesis capilar(es)?)\b'}
+    - {lang: nl, pattern: '\b(vergoed\w*|haarprothese\w*)\b'}
+    - {lang: pl, pattern: '\b(refundacj\w*|refundowan\w*|dofinansowan\w*|protez\w* włosów)\b'}
+    - {lang: de, pattern: '\b(\w+abrechn\w*|rechn(e|en|et)\b[^.!?]{0,80}\bab|vertrags(partner|lieferant)\w*|gefördert|kostenbeteiligung|\w*kostenübernahme|zuschüss\w*|einreich\w*|eingereicht|präqualifi\w*|leistungserbringer\w*|papierkram|formalität\w*|krankenkassenservice|genehmig\w*|abwicklung|lieferant\w*|zugelassen\w*|\w*zulassung)\b'}
+    - {lang: fr, pattern: '\b(agré(é|e)e?s?|affili(é|e)\w*|conventionn\w*|tiers[- ]payant|prises? en charge|dossiers?|formalit(é|e)s)\b'}
+    - {lang: it, pattern: '\b(convenzion\w*|pratiche|accreditat\w*)\b'}
+    - {lang: es, pattern: '\b(tramit\w*|trámites?|concertad\w*|conciert\w*|cubr\w*|cubiert\w*|papeleo|homologad\w*)\b'}
+    - {lang: nl, pattern: '\b(aangesloten|gecontracteerd\w*|contract(en)?|afspraken met|declar\w*|erkend\w*|tussenkomst|komt\b[^.!?]{0,60}\btussen|papierwerk|terugbeta\w*|levert via)\b'}
+    - {lang: pl, pattern: '\b(realizuj\w*|umow\w*|wnios\w*|zleceni\w*|formalno(ś|s)ci)\b'}
+  medical_words:   # concrete medical signs
+    - {lang: en, pattern: '\b(prescriptions?|prescribed|physicians?|doctor''?s (order|note|prescription)|npi|hospitals?|cancer cent(er|re)s?|oncology)\b'}
+    - {lang: de, pattern: '\b(rezept(e|en)?|ärztlich\w* verordnung\w*|arzt|ärzte\w*|krankenh(a|ä)us\w*|onkolog\w*)\b'}
+    - {lang: fr, pattern: '\b(ordonnances?|prescription médicale|médecins?|hôpital|hôpitaux|oncolog\w*|centres? anticancéreux)\b'}
+    - {lang: it, pattern: '\b(prescrizion[ei]|ricett[ae] medic\w+|medic[oi] curante|ospedal[ei]|oncolog\w*)\b'}
+    - {lang: es, pattern: '\b(recetas?( médicas?)?|médicos?|hospitales|oncolog\w*)\b'}
+    - {lang: nl, pattern: '\b(doktersrecept\w*|medisch recept|huisarts\w*|ziekenh(uis|uizen)|oncolog\w*)\b'}
+    - {lang: pl, pattern: '\b(recept[ayę]|lekarz\w*|szpital\w*|onkolog\w*)\b'}
+  sale_words:   # sales and promotions
+    - {lang: en, pattern: '(\d+\s*%\s*off|\b(sale|savings|save|promo(tion)?s?|coupons?|black friday|cyber monday|holiday|deals?)\b)'}
+  budget_words:   # clear budget positioning
+    - {lang: en, pattern: '\b(clearance|lowest prices?|cheap(est)?|budget|bargains?|outlet|discount wigs?|everyday low|always on sale)\b'}
+
+currencies:   # multi_currency price reader (region EU)
+  rates_date: "2026-10-30"   # ECB euro reference rates
+  per_eur: {EUR: 1.0, USD: 1.1172, GBP: 0.8338, CHF: 0.9194, SEK: 10.978, NOK: 10.312, DKK: 7.4735, PLN: 4.4038, CZK: 24.353}
+  words:   # "kr" alone is read as SEK, the lowest of SEK, NOK and DKK
+    USD: ['\$', 'us\$', 'usd', 'dollars?']
+    EUR: ['€', 'eur', 'euros?']
+    GBP: ['£', 'gbp', 'pounds?', 'pfund']
+    CHF: ['chf', 'sfr', 'fr\.']
+    SEK: ['sek', 'kr', 'kr\.']
+    NOK: ['nok']
+    DKK: ['dkk']
+    PLN: ['pln', 'zł', 'zl']
+    CZK: ['czk', 'kč', 'kc']
+
+llm:   # the LLM call (fit stage) and the JSON answer shape
+  # No template: the prompt is generated from this file and guide.md (ADR-0020). The guide was
+  # written for this public example from this file alone (R-18). To run with a prompt and guide
+  # of your own, verbatim, use a local overlay (docs/writing-a-ruleset.md).
+  # Sent with every request so the tier, and so the price, is known before the call (BL-048,
+  # ADR-0010); without it, the account's default tier applies.
+  service_tier: default
+  response:
+    name: FitOutput
+    answers:   # in this order; the ported system's structured-output schema, key for key
+      - {key: business_type, field: business_type, object: BusinessTypeField}
+      - {key: market_positioning, field: segment, object: PositioningField, default: neutral}
+      - key: competitor_brands
+        field: competitor_brands
+        object: BrandField
+        description: Only brands the shop clearly SELLS
+        value_key: brand
+        value_description: "One of: Aderans, Ellen Wille, Jon Renau"
+      - key: association
+        field: association_member
+        object: AssociationField
+        flag_key: is_member          # true = yes, false = no
+        detail_key: association_name
+      - key: competitor_site
+        field: competitor_site
+        object: CompetitorSiteField
+        flag_key: is_competitor_site
+        flag_description: >-
+          True only if this website belongs to Aderans, Ellen Wille or Jon Renau (or their
+          branch/subsidiary) itself, not a reseller
+        detail_key: manufacturer
+      - key: rationale
+        description: One short sentence explaining the classification
+
+groups:
+  hair_industry: [wig_specialist, full_service_salon, barbershop, beauty_supply,
+                  hair_loss_clinic]   # mens_hair_system is not a hair business for Hot
+
+fit_rules:               # max Fit = 80 with rating disabled, 90 with rating enabled
+  - id: F-TYPE
+    field: business_type
+    points: {wig_specialist: 25, full_service_salon: 10, barbershop: 10,
+             beauty_supply: 10, hair_loss_clinic: 10, mens_hair_system: 0, other: 0}
+  - id: F-BRAND
+    field: competitor_brands
+    count_points: {"1": 15, "2+": 25}
+  - id: F-ASSOC
+    field: association_member
+    points: {"yes": 20}  # once, however many associations
+  - id: F-RATING
+    field: google_rating
+    enabled: false
+    threshold_points: {gt: 4.5, points: 10}
+  - id: F-SEGMENT
+    field: segment
+    points: {luxury_medical: 10, discount_budget: -15, neutral: 0}
+
+engagement:
+  window_days: 90        # from exactly 90 days before as_of up to as_of, both included
+  count: once_per_type
+  count_undated: true    # undated form submissions count
+  points: {wholesale_form: 30, pricing_page: 20, catalog_download: 15,
+           email_click: 10, email_open: 5}
+
+score: {min: 0, max: 100}
+
+exclusions: [internal, competitor, no_contact_info, test, blacklisted, existing_customer, duplicate]
+
+domain_exclusions:       # before any research; a subdomain matches too (R-09)
+  - reason: competitor
+    domains:             # the competitor manufacturers' own websites and their subsidiaries
+      - aderans.co.jp    # Aderans (Japan), the parent company
+      - aderans.com      # WHOIS: Aderans Company Limited
+      - aderans.se       # Aderans Scandinavia
+      - hairclub.com     # HairClub, a subsidiary of Aderans
+      - bosley.com       # Bosley, a subsidiary of Aderans
+      - ellen-wille.de   # Ellen Wille (Germany)
+      - jonrenau.com     # Jon Renau
+
+fit_exclusions:          # after the lead's own exclusion, which always wins (R-08)
+  - {reason: competitor, when: {field_in: {competitor_site: ["yes"]}}}
+
+labels:                  # evaluated top to bottom, first match wins
+  - {label: Excluded,     when: excluded}
+  - {label: Needs Review, when: {field_unknown: business_type}}
+  - {label: Hot,          when: {total_gte: 60, field_in_group: {business_type: hair_industry}}}
+  - {label: Warm,         when: {total_gte: 40}}
+  - {label: Cold,         when: always}     # Cold = call later, not discard
+
+# Places `ols discover` looks for in OpenStreetMap (BL-005, ADR-0015). Only tags documented on the
+# OSM wiki, with taginfo counts; not part of ruleset_version or fit_version. Left out on purpose:
+# shop=beauty (wiki: "a non-hairdresser beauty shop, spa, nail salon", no mention of wigs),
+# shop=cosmetics (cosmetics and perfume shops), and values with no wiki page such as
+# shop=beauty_supply (38 uses) or "hairdresser;beauty" (a semicolon list, 82 uses).
+discovery:
+  wig_shop:          # business_type wig_specialist
+    osm: [{tags: {shop: wigs}}]
+    source: >-
+      https://wiki.openstreetmap.org/wiki/Tag:shop%3Dwigs ("Shop focused on selling wigs", in use;
+      checked 2026-11-22); taginfo shop=wigs 728 uses (data until 2026-11-24)
+  hairdresser:       # business_type full_service_salon and barbershop (hairdresser=barber)
+    osm: [{tags: {shop: hairdresser}}]
+    source: >-
+      https://wiki.openstreetmap.org/wiki/Tag:shop%3Dhairdresser (approved; hairdresser=barber is
+      a documented subtag; checked 2026-11-22); taginfo shop=hairdresser 419,617 uses (data until
+      2026-11-24)
+  hair_supply:       # business_type beauty_supply
+    osm: [{tags: {shop: hairdresser_supply}}]
+    source: >-
+      https://wiki.openstreetmap.org/wiki/Tag:shop%3Dhairdresser_supply ("hairdressing supplies
+      (hair extensions, hairspray, shampoos and conditioners)", in use; checked 2026-11-24);
+      taginfo shop=hairdresser_supply 4,195 uses (data until 2026-11-24)

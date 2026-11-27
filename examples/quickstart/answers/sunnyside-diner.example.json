@@ -1,0 +1,74 @@
+[
+  {
+    "business_type": {
+      "value": "restaurant",
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "quote": "Sunny Side Diner is a family restaurant serving breakfast and lunch every day.",
+          "url": "https://sunnyside-diner.example/"
+        }
+      ]
+    },
+    "brands": [],
+    "segment": {
+      "value": "budget",
+      "confidence": 0.8,
+      "evidence": [
+        {
+          "quote": "Happy hour: every coffee is half price from three to five in the afternoon.",
+          "url": "https://sunnyside-diner.example/"
+        }
+      ]
+    },
+    "rationale": "A diner that serves coffee with its meals; the low price is a happy hour."
+  },
+  {
+    "business_type": {
+      "value": "restaurant",
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "quote": "Sunny Side Diner is a family restaurant serving breakfast and lunch every day.",
+          "url": "https://sunnyside-diner.example/"
+        }
+      ]
+    },
+    "brands": [],
+    "segment": {
+      "value": "budget",
+      "confidence": 0.8,
+      "evidence": [
+        {
+          "quote": "Happy hour: every coffee is half price from three to five in the afternoon.",
+          "url": "https://sunnyside-diner.example/"
+        }
+      ]
+    },
+    "rationale": "A diner that serves coffee with its meals; the low price is a happy hour."
+  },
+  {
+    "business_type": {
+      "value": "restaurant",
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "quote": "Sunny Side Diner is a family restaurant serving breakfast and lunch every day.",
+          "url": "https://sunnyside-diner.example/"
+        }
+      ]
+    },
+    "brands": [],
+    "segment": {
+      "value": "budget",
+      "confidence": 0.8,
+      "evidence": [
+        {
+          "quote": "Happy hour: every coffee is half price from three to five in the afternoon.",
+          "url": "https://sunnyside-diner.example/"
+        }
+      ]
+    },
+    "rationale": "A diner that serves coffee with its meals; the low price is a happy hour."
+  }
+]

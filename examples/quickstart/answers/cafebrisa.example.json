@@ -1,0 +1,107 @@
+[
+  {
+    "business_type": {
+      "value": "specialty_cafe",
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "quote": "Café Brisa es una cafetería de especialidad con espresso de origen único y métodos de filtrado.",
+          "url": "https://cafebrisa.example/"
+        }
+      ]
+    },
+    "brands": [
+      {
+        "brand": "Ember Hollow",
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "quote": "Servimos café de Ember Hollow en todas nuestras bebidas de espresso.",
+            "url": "https://cafebrisa.example/"
+          }
+        ]
+      }
+    ],
+    "segment": {
+      "value": "premium",
+      "confidence": 0.8,
+      "evidence": [
+        {
+          "quote": "Ofrecemos catas guiadas de cafés de origen único cada sábado.",
+          "url": "https://cafebrisa.example/"
+        }
+      ]
+    },
+    "rationale": "A Spanish-language specialty cafe with single-origin tastings."
+  },
+  {
+    "business_type": {
+      "value": "specialty_cafe",
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "quote": "Café Brisa es una cafetería de especialidad con espresso de origen único y métodos de filtrado.",
+          "url": "https://cafebrisa.example/"
+        }
+      ]
+    },
+    "brands": [
+      {
+        "brand": "Ember Hollow",
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "quote": "Servimos café de Ember Hollow en todas nuestras bebidas de espresso.",
+            "url": "https://cafebrisa.example/"
+          }
+        ]
+      }
+    ],
+    "segment": {
+      "value": "premium",
+      "confidence": 0.8,
+      "evidence": [
+        {
+          "quote": "Ofrecemos catas guiadas de cafés de origen único cada sábado.",
+          "url": "https://cafebrisa.example/"
+        }
+      ]
+    },
+    "rationale": "A Spanish-language specialty cafe with single-origin tastings."
+  },
+  {
+    "business_type": {
+      "value": "specialty_cafe",
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "quote": "Café Brisa es una cafetería de especialidad con espresso de origen único y métodos de filtrado.",
+          "url": "https://cafebrisa.example/"
+        }
+      ]
+    },
+    "brands": [
+      {
+        "brand": "Ember Hollow",
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "quote": "Servimos café de Ember Hollow en todas nuestras bebidas de espresso.",
+            "url": "https://cafebrisa.example/"
+          }
+        ]
+      }
+    ],
+    "segment": {
+      "value": "premium",
+      "confidence": 0.8,
+      "evidence": [
+        {
+          "quote": "Ofrecemos catas guiadas de cafés de origen único cada sábado.",
+          "url": "https://cafebrisa.example/"
+        }
+      ]
+    },
+    "rationale": "A Spanish-language specialty cafe with single-origin tastings."
+  }
+]

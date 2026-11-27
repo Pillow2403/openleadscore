@@ -1,0 +1,48 @@
+# Fictional ruleset for the generated-prompt tests (BL-038): no prompt template of its own.
+profile: tea_wholesale_test
+description: Fictional loose-leaf tea wholesaler scoring tea rooms and cafes.
+
+fit_fields:
+  business_type:
+    question: What kind of business is this?
+    type: enum
+    values: [tea_room, cafe, other]
+    unknown_allowed: true
+  tea_brands:
+    question: Which of these fictional tea brands does the business sell?
+    type: multi_enum
+    values: [Misty Leaf, Copper Kettle]
+  member:
+    question: Is the business a member of a tea association? Give the association's name.
+    type: enum
+    values: ["yes", "no"]
+
+regions:
+  US: {languages: [en], prices: us_dollar, countries: [US]}
+
+llm:
+  response:
+    name: TeaOutput
+    answers:
+      - {key: business_type, field: business_type, object: TypeField}
+      - {key: brands, field: tea_brands, object: BrandField, value_key: brand}
+      - {key: association, field: member, object: MemberField, flag_key: is_member,
+         detail_key: association_name}
+      - {key: rationale, description: One short sentence explaining the answer}
+
+fit_rules:
+  - id: F-TYPE
+    field: business_type
+    points: {tea_room: 30, cafe: 15, other: 0}
+
+engagement:
+  window_days: 90
+  count: once_per_type
+  points: {sample_request: 20}
+
+score: {min: 0, max: 100}
+
+labels:
+  - {label: Needs Review, when: {field_unknown: business_type}}
+  - {label: Hot, when: {total_gte: 40}}
+  - {label: Cold, when: always}

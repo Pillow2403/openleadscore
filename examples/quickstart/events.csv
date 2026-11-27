@@ -1,0 +1,13 @@
+source_id,type,occurred_at
+L-001,sample_request,2026-11-05T15:00:00Z
+L-001,email_open,2026-11-01T09:00:00Z
+L-002,wholesale_inquiry,2026-10-28T11:00:00Z
+L-003,price_list_download,2026-11-10T16:00:00Z
+L-003,email_click,2026-11-02T08:30:00Z
+L-004,email_click,2026-10-30T12:00:00Z
+L-005,price_list_download,2026-11-03T14:00:00Z
+L-005,email_click,2026-10-20T09:15:00Z
+L-006,email_open,2026-11-08T07:45:00Z
+L-008,email_open,2026-08-01T10:00:00Z
+L-009,email_click,2026-11-12T10:00:00Z
+L-010,sample_request,2026-11-11T13:00:00Z

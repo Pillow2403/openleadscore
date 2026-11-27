@@ -1,0 +1,22 @@
+# An overlay with your own company data (BL-069). Copy this directory to rulesets/local/, which
+# git ignores, and put your values there:
+#
+#   cp -R rulesets/local.example rulesets/local
+#   uv run ols ruleset validate rulesets/local/my_company.yaml
+#   uv run ols score --ruleset rulesets/local/my_company.yaml --leads leads.csv --out reports/raw/scored.xlsx
+#
+# Every value below is fictional (*.example). The overlay replaces the whole company_exclusions
+# section of the ruleset it extends; everything else (fields, rules, labels, prompt) is inherited.
+extends: ../examples/specialty_coffee_wholesale/ruleset.yaml
+
+company_exclusions:
+  internal_domains:               # internal: an email, website or domain of the lead on one of
+    - ourroastery.example          # these domains or a subdomain (staff, your own shop)
+  test_names:                     # test: the company name matches (ignoring case)
+    - "test *"
+    - "*demo account*"
+  test_emails:                    # test: every email of the lead matches
+    - "*@qa-testing.example"       # (a subdomain of an internal domain is internal already)
+  existing_customer_statuses:     # existing_customer: the lead's status is one of these
+    - Customer
+    - Closed Won

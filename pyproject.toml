@@ -1,0 +1,136 @@
+[project]
+name = "openleadscore"
+version = "0.1.0"
+description = "Open-source, industry-agnostic B2B lead scoring framework: AI finds facts, code scores."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.12"
+authors = [{ name = "Patrick Ngo" }]
+maintainers = [{ name = "Patrick Ngo" }]
+keywords = ["lead scoring", "b2b", "sales", "llm", "crm", "openstreetmap"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Information Technology",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+]
+dependencies = [
+    "charset-normalizer>=3.4.0",
+    "httpx>=0.28.1",
+    "lxml>=6.1.3",
+    "openai==3.26.0",
+    "openpyxl>=3.1",
+    "pycountry>=26.2.16",
+    "pydantic>=2.14.3",
+    "pyyaml>=6.0.3",
+    "trafilatura==2.3.0",
+    "typer>=0.29.2",
+]
+
+# No extras yet: each connector or provider that needs a library of its own brings its extra
+# ([hubspot] BL-004, [postgres] BL-022, [places] BL-007; docs/ARCHITECTURE.md section 15).
+
+[project.urls]
+Homepage = "https://github.com/Pillow2403/openleadscore"
+Documentation = "https://github.com/Pillow2403/openleadscore/tree/main/docs"
+Repository = "https://github.com/Pillow2403/openleadscore"
+Issues = "https://github.com/Pillow2403/openleadscore/issues"
+Changelog = "https://github.com/Pillow2403/openleadscore/blob/main/CHANGELOG.md"
+
+[project.scripts]
+ols = "openleadscore.cli:app"
+
+[dependency-groups]
+dev = [
+    "lxml-stubs>=0.5.1",
+    "mypy>=2.4.1",
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.5",
+    "types-openpyxl>=3.1.5.20261017",
+    "types-pyyaml>=6.0.12.20261113",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/openleadscore"]
+
+# Data that `ols` needs at run time (BL-067), with the repository's layout under _data/ so that
+# relative paths between them hold (openleadscore/bundled.py).
+[tool.hatch.build.targets.wheel.force-include]
+"rulesets/examples" = "openleadscore/_data/rulesets/examples"
+"rulesets/schema.json" = "openleadscore/_data/rulesets/schema.json"
+"rulesets/local.example" = "openleadscore/_data/rulesets/local.example"
+"examples/quickstart" = "openleadscore/_data/examples/quickstart"
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/rulesets",
+    "/examples",
+    "/docs",
+    "/tests",
+    "/scripts",
+    "/README.md",
+    "/CHANGELOG.md",
+    "/LICENSE",
+    "/NOTICE",
+    "/CONTRIBUTING.md",
+    "/SECURITY.md",
+    "/CODE_OF_CONDUCT.md",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+# Python files only: ruff must never rewrite code blocks inside Markdown docs.
+include = ["*.py", "*.pyi", "pyproject.toml"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+    "SIM", # flake8-simplify
+    "N",   # pep8-naming
+    "S",   # flake8-bandit
+    "RUF", # ruff-specific
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"] # assert is the pytest idiom
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src", "tests", "scripts"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+pythonpath = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib"]
+
+[tool.coverage.run]
+source = ["openleadscore"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+skip_covered = false

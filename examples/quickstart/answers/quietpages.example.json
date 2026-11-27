@@ -1,0 +1,59 @@
+[
+  {
+    "business_type": {
+      "value": "other",
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "quote": "Quiet Pages is an independent bookshop with new and second-hand books for all ages.",
+          "url": "https://quietpages.example/"
+        }
+      ]
+    },
+    "brands": [],
+    "segment": {
+      "value": "neutral",
+      "confidence": 0.8,
+      "evidence": []
+    },
+    "rationale": "A bookshop that does not sell or serve coffee as a business."
+  },
+  {
+    "business_type": {
+      "value": "other",
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "quote": "Quiet Pages is an independent bookshop with new and second-hand books for all ages.",
+          "url": "https://quietpages.example/"
+        }
+      ]
+    },
+    "brands": [],
+    "segment": {
+      "value": "neutral",
+      "confidence": 0.8,
+      "evidence": []
+    },
+    "rationale": "A bookshop that does not sell or serve coffee as a business."
+  },
+  {
+    "business_type": {
+      "value": "other",
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "quote": "Quiet Pages is an independent bookshop with new and second-hand books for all ages.",
+          "url": "https://quietpages.example/"
+        }
+      ]
+    },
+    "brands": [],
+    "segment": {
+      "value": "neutral",
+      "confidence": 0.8,
+      "evidence": []
+    },
+    "rationale": "A bookshop that does not sell or serve coffee as a business."
+  }
+]

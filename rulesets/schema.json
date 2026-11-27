@@ -1,0 +1,1656 @@
+{
+  "$defs": {
+    "AssociationScan": {
+      "additionalProperties": false,
+      "description": "Association links and logos: link targets on these domains (subdomains included), and\nimages whose alt text, title or file name matches a name pattern (case-insensitive).",
+      "properties": {
+        "domains": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Domain (lower case, no www.) -> association.",
+          "title": "Domains",
+          "type": "object"
+        },
+        "max_per_page": {
+          "exclusiveMinimum": 0,
+          "title": "Max Per Page",
+          "type": "integer"
+        },
+        "name_patterns": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Association -> regular expression.",
+          "title": "Name Patterns",
+          "type": "object"
+        }
+      },
+      "required": [
+        "domains",
+        "name_patterns",
+        "max_per_page"
+      ],
+      "title": "AssociationScan",
+      "type": "object"
+    },
+    "CompanyExclusions": {
+      "additionalProperties": false,
+      "description": "Exclusions of leads from a CRM or a leads file by the user's own company data (BL-069).\nThe ruleset declares the logic; the values belong in the user's overlay file (`extends`).\nAn empty list does nothing. A rule with values needs its reason in `exclusions`.",
+      "properties": {
+        "existing_customer_statuses": {
+          "default": [],
+          "description": "Reason `existing_customer`: the lead's status is one of these (ignoring case and surrounding spaces).",
+          "items": {
+            "type": "string"
+          },
+          "title": "Existing Customer Statuses",
+          "type": "array"
+        },
+        "internal_domains": {
+          "default": [],
+          "description": "Reason `internal`: an email, website or domain of the lead on one of these lower-case domains or a subdomain of one (the user's own company).",
+          "items": {
+            "type": "string"
+          },
+          "title": "Internal Domains",
+          "type": "array"
+        },
+        "test_emails": {
+          "default": [],
+          "description": "Reason `test`: every email of the lead matches one of these patterns (ignoring case; `*` matches any text), such as `*@qa.example.com`.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Test Emails",
+          "type": "array"
+        },
+        "test_names": {
+          "default": [],
+          "description": "Reason `test`: the company name matches one of these patterns (ignoring case; `*` matches any text, nothing else is special), such as `test *` or `*demo*`.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Test Names",
+          "type": "array"
+        }
+      },
+      "title": "CompanyExclusions",
+      "type": "object"
+    },
+    "Condition": {
+      "additionalProperties": false,
+      "description": "All keys that are set must hold (logical AND).",
+      "properties": {
+        "field_in": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Field In"
+        },
+        "field_in_group": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "{field: group}: the field's value is a member of the group.",
+          "title": "Field In Group"
+        },
+        "field_not_in": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "True when the value is unknown or not in the list.",
+          "title": "Field Not In"
+        },
+        "field_unknown": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Field Unknown"
+        },
+        "total_gte": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Clamped total score >= this value.",
+          "title": "Total Gte"
+        }
+      },
+      "title": "Condition",
+      "type": "object"
+    },
+    "Currencies": {
+      "additionalProperties": false,
+      "description": "Fixed exchange rates and currency words for the `multi_currency` price reader.",
+      "properties": {
+        "per_eur": {
+          "additionalProperties": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "description": "Units of each currency per 1 EUR.",
+          "title": "Per Eur",
+          "type": "object"
+        },
+        "rates_date": {
+          "description": "Date of the reference rates (YYYY-MM-DD).",
+          "title": "Rates Date",
+          "type": "string"
+        },
+        "words": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "description": "Currency -> regular expressions for its symbols and names (lower case).",
+          "title": "Words",
+          "type": "object"
+        }
+      },
+      "required": [
+        "rates_date",
+        "per_eur",
+        "words"
+      ],
+      "title": "Currencies",
+      "type": "object"
+    },
+    "DiscoveryType": {
+      "additionalProperties": false,
+      "description": "One business type to discover: an element matches when it matches any of its filters.",
+      "properties": {
+        "osm": {
+          "items": {
+            "$ref": "#/$defs/OsmFilter"
+          },
+          "minItems": 1,
+          "title": "Osm",
+          "type": "array"
+        },
+        "source": {
+          "description": "Where the tags were checked (OSM wiki, taginfo) and when.",
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "osm",
+        "source"
+      ],
+      "title": "DiscoveryType",
+      "type": "object"
+    },
+    "DomainExclusion": {
+      "additionalProperties": false,
+      "description": "Leads on one of these domains, or a subdomain of one, are excluded before any research.",
+      "properties": {
+        "domains": {
+          "description": "Lower-case domains; each also matches its subdomains.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Domains",
+          "type": "array"
+        },
+        "reason": {
+          "description": "One of the ruleset's exclusions.",
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason",
+        "domains"
+      ],
+      "title": "DomainExclusion",
+      "type": "object"
+    },
+    "EngagementRules": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "const": "once_per_type",
+          "description": "Each event type in the window counts once, however often it occurred.",
+          "title": "Count",
+          "type": "string"
+        },
+        "count_undated": {
+          "default": false,
+          "description": "Count events without a date as inside the window.",
+          "title": "Count Undated",
+          "type": "boolean"
+        },
+        "points": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "description": "event type -> points",
+          "minProperties": 1,
+          "title": "Points",
+          "type": "object"
+        },
+        "window_days": {
+          "exclusiveMinimum": 0,
+          "title": "Window Days",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "window_days",
+        "count",
+        "points"
+      ],
+      "title": "EngagementRules",
+      "type": "object"
+    },
+    "FieldType": {
+      "enum": [
+        "enum",
+        "multi_enum",
+        "number"
+      ],
+      "title": "FieldType",
+      "type": "string"
+    },
+    "FitExclusion": {
+      "additionalProperties": false,
+      "description": "A verified fit value that excludes the lead, unless the lead already has a reason.",
+      "properties": {
+        "reason": {
+          "description": "One of the ruleset's exclusions.",
+          "title": "Reason",
+          "type": "string"
+        },
+        "when": {
+          "$ref": "#/$defs/Condition"
+        }
+      },
+      "required": [
+        "reason",
+        "when"
+      ],
+      "title": "FitExclusion",
+      "type": "object"
+    },
+    "FitField": {
+      "additionalProperties": false,
+      "description": "A fact to extract about a company. Answered by the LLM unless `source` is set.",
+      "properties": {
+        "enabled": {
+          "default": true,
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "question": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Question"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Non-LLM source, e.g. 'discovery:google_places'.",
+          "title": "Source"
+        },
+        "type": {
+          "$ref": "#/$defs/FieldType"
+        },
+        "unknown_allowed": {
+          "default": false,
+          "title": "Unknown Allowed",
+          "type": "boolean"
+        },
+        "values": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Values"
+        },
+        "verifiers": {
+          "default": [],
+          "description": "Checks of the LLM answer, run in this order (fit stage).",
+          "items": {
+            "$ref": "#/$defs/VerifierCall"
+          },
+          "title": "Verifiers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "FitField",
+      "type": "object"
+    },
+    "FitRule": {
+      "additionalProperties": false,
+      "description": "Points for one fit field. Exactly one of the point styles is set.",
+      "properties": {
+        "any_points": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Points when any value is present.",
+          "title": "Any Points"
+        },
+        "count_points": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Number of distinct declared values -> points. Keys 'N' (exactly N) or 'N+'.",
+          "title": "Count Points"
+        },
+        "enabled": {
+          "default": true,
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "points": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "enum value -> points",
+          "title": "Points"
+        },
+        "threshold_points": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Threshold"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "when": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Condition"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "field"
+      ],
+      "title": "FitRule",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "KeywordEntry": {
+      "additionalProperties": false,
+      "description": "A regular expression for one language, or for several languages at once.\n\nPatterns are matched against normalized (lower-case) text.",
+      "properties": {
+        "lang": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ],
+          "description": "Language code, or a list of codes.",
+          "title": "Lang"
+        },
+        "pattern": {
+          "title": "Pattern",
+          "type": "string"
+        }
+      },
+      "required": [
+        "lang",
+        "pattern"
+      ],
+      "title": "KeywordEntry",
+      "type": "object"
+    },
+    "LabelRule": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "when": {
+          "anyOf": [
+            {
+              "enum": [
+                "always",
+                "excluded"
+              ],
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Condition"
+            }
+          ],
+          "title": "When"
+        }
+      },
+      "required": [
+        "label",
+        "when"
+      ],
+      "title": "LabelRule",
+      "type": "object"
+    },
+    "LinkWordEntry": {
+      "additionalProperties": false,
+      "description": "Lower-case words marking a kind of related page, for one language or for every region.",
+      "properties": {
+        "lang": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ],
+          "description": "Language code, list of codes, or \"*\" (all).",
+          "title": "Lang"
+        },
+        "words": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Words",
+          "type": "array"
+        }
+      },
+      "required": [
+        "lang",
+        "words"
+      ],
+      "title": "LinkWordEntry",
+      "type": "object"
+    },
+    "LlmAnswerSpec": {
+      "additionalProperties": false,
+      "description": "One key of the JSON object the model returns, in the order the model is asked for them.\n\n- With `object`: an object with a value (`value_key`, or the boolean `flag_key`), an optional\n  `detail_key` (text or null), `confidence` and `evidence`. For a multi_enum field the key\n  holds a list of such objects, one per value.\n- Without `object`: plain text, kept as given.",
+      "properties": {
+        "default": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Value of an enum field to answer when the pages show no clear sign, instead of `unknown`; it needs no evidence. Used by a generated prompt (ADR-0020).",
+          "title": "Default"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Description of the key.",
+          "title": "Description"
+        },
+        "detail_key": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Extra text answer kept with the value.",
+          "title": "Detail Key"
+        },
+        "field": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Fit field this key answers; none: asked and kept, not checked.",
+          "title": "Field"
+        },
+        "flag_description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Flag Description"
+        },
+        "flag_key": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Boolean answer instead of a value: true means the field's first value, false its second.",
+          "title": "Flag Key"
+        },
+        "key": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Key",
+          "type": "string"
+        },
+        "object": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Schema name of the object.",
+          "title": "Object"
+        },
+        "value_description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value Description"
+        },
+        "value_key": {
+          "default": "value",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Value Key",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key"
+      ],
+      "title": "LlmAnswerSpec",
+      "type": "object"
+    },
+    "LlmConfig": {
+      "additionalProperties": false,
+      "description": "Prompt files (next to the ruleset file) and the answer shape.",
+      "properties": {
+        "guide": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Labeling guide file, inserted verbatim into the prompt; required with a template. A generated prompt uses guide.md next to the ruleset when none is named.",
+          "title": "Guide"
+        },
+        "response": {
+          "$ref": "#/$defs/LlmResponseSpec"
+        },
+        "service_tier": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Service tier sent with every request (OpenAI: default, flex, priority); none lets the provider account decide. Part of fit_version.",
+          "title": "Service Tier"
+        },
+        "template": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Prompt template file; `{{LABELING_GUIDE}}` marks the guide. Without one the prompt is generated from the ruleset (ADR-0020).",
+          "title": "Template"
+        }
+      },
+      "required": [
+        "response"
+      ],
+      "title": "LlmConfig",
+      "type": "object"
+    },
+    "LlmResponseSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "answers": {
+          "items": {
+            "$ref": "#/$defs/LlmAnswerSpec"
+          },
+          "minItems": 1,
+          "title": "Answers",
+          "type": "array"
+        },
+        "name": {
+          "description": "Name of the JSON schema.",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "answers"
+      ],
+      "title": "LlmResponseSpec",
+      "type": "object"
+    },
+    "MentionScan": {
+      "additionalProperties": false,
+      "description": "Find the values of a field in the raw HTML and show the model the text around them.\n\nThe patterns are the `name_patterns` of the field's `quote_in_page` verifier.",
+      "properties": {
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "max_per_value": {
+          "description": "Matches kept per value and page.",
+          "exclusiveMinimum": 0,
+          "title": "Max Per Value",
+          "type": "integer"
+        },
+        "snippet_chars": {
+          "description": "Characters kept on each side of a match.",
+          "exclusiveMinimum": 0,
+          "title": "Snippet Chars",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "field",
+        "max_per_value",
+        "snippet_chars"
+      ],
+      "title": "MentionScan",
+      "type": "object"
+    },
+    "OsmFilter": {
+      "additionalProperties": false,
+      "description": "An OSM element (node, way or relation) matches when it has every one of these tags.",
+      "properties": {
+        "tags": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "OSM key -> exact value.",
+          "minProperties": 1,
+          "title": "Tags",
+          "type": "object"
+        }
+      },
+      "required": [
+        "tags"
+      ],
+      "title": "OsmFilter",
+      "type": "object"
+    },
+    "PageScanConfig": {
+      "additionalProperties": false,
+      "description": "What the fit stage looks for in downloaded pages, besides the text.",
+      "properties": {
+        "associations": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AssociationScan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "link_words": {
+          "additionalProperties": {
+            "items": {
+              "$ref": "#/$defs/LinkWordEntry"
+            },
+            "type": "array"
+          },
+          "description": "Page kind (about, brands, shop, services) -> industry words, added to the generic words in code.",
+          "title": "Link Words",
+          "type": "object"
+        },
+        "mentions": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MentionScan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "PageScanConfig",
+      "type": "object"
+    },
+    "Readiness": {
+      "additionalProperties": false,
+      "properties": {
+        "flags": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ReadinessFlag"
+          },
+          "title": "Flags",
+          "type": "array"
+        },
+        "max_points": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Readiness points are capped at this value.",
+          "title": "Max Points"
+        },
+        "signals": {
+          "items": {
+            "$ref": "#/$defs/ReadinessSignal"
+          },
+          "minItems": 1,
+          "title": "Signals",
+          "type": "array"
+        }
+      },
+      "required": [
+        "signals"
+      ],
+      "title": "Readiness",
+      "type": "object"
+    },
+    "ReadinessFlag": {
+      "additionalProperties": false,
+      "description": "A flag set when none of the listed signals holds. A flag never excludes a lead.",
+      "properties": {
+        "flag": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Flag",
+          "type": "string"
+        },
+        "when_none_of": {
+          "description": "Signal ids.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "When None Of",
+          "type": "array"
+        }
+      },
+      "required": [
+        "flag",
+        "when_none_of"
+      ],
+      "title": "ReadinessFlag",
+      "type": "object"
+    },
+    "ReadinessSignal": {
+      "additionalProperties": false,
+      "description": "One signal: points when the code signal `type` holds for the lead.",
+      "properties": {
+        "group": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Exclusive group: of the signals of one group that hold, only the one with the most points counts (the first listed on a tie).",
+          "title": "Group"
+        },
+        "id": {
+          "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "params": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Params",
+          "type": "object"
+        },
+        "points": {
+          "title": "Points",
+          "type": "integer"
+        },
+        "type": {
+          "description": "A signal of the code registry, e.g. has_email.",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "points"
+      ],
+      "title": "ReadinessSignal",
+      "type": "object"
+    },
+    "Region": {
+      "additionalProperties": false,
+      "description": "A market the fit stage runs for: which keyword languages and which price reader apply,\nand which leads belong to it.\n\nA lead belongs to the region when its country (or, when empty, its IP country) is one of\n`country_names` exactly (case-insensitive), or is recognised as one of the ISO codes in\n`countries`.",
+      "properties": {
+        "countries": {
+          "default": [],
+          "description": "ISO 3166-1 alpha-2 codes.",
+          "items": {
+            "pattern": "^[A-Z]{2}$",
+            "type": "string"
+          },
+          "title": "Countries",
+          "type": "array"
+        },
+        "country_names": {
+          "default": [],
+          "description": "Country values matched literally, in lower case.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Country Names",
+          "type": "array"
+        },
+        "languages": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Languages",
+          "type": "array"
+        },
+        "prices": {
+          "enum": [
+            "us_dollar",
+            "multi_currency"
+          ],
+          "title": "Prices",
+          "type": "string"
+        }
+      },
+      "required": [
+        "languages",
+        "prices"
+      ],
+      "title": "Region",
+      "type": "object"
+    },
+    "ScoreBounds": {
+      "additionalProperties": false,
+      "properties": {
+        "max": {
+          "title": "Max",
+          "type": "integer"
+        },
+        "min": {
+          "title": "Min",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "min",
+        "max"
+      ],
+      "title": "ScoreBounds",
+      "type": "object"
+    },
+    "Threshold": {
+      "additionalProperties": false,
+      "description": "Points when a number compares to a bound; exactly one comparator is set.",
+      "properties": {
+        "gt": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gt"
+        },
+        "gte": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gte"
+        },
+        "lt": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lt"
+        },
+        "lte": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lte"
+        },
+        "points": {
+          "title": "Points",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "points"
+      ],
+      "title": "Threshold",
+      "type": "object"
+    },
+    "VerifierCall": {
+      "description": "One verifier of a fit field. Written in YAML as `{verifier_name: {param: value}}`.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "accept_without_evidence": {
+              "additionalProperties": false,
+              "properties": {
+                "values": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "title": "Values",
+                  "type": "array"
+                }
+              },
+              "required": [
+                "values"
+              ],
+              "title": "AcceptWithoutEvidenceParams",
+              "type": "object"
+            }
+          },
+          "required": [
+            "accept_without_evidence"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "brand_sold": {
+              "additionalProperties": false,
+              "properties": {
+                "care_ref": {
+                  "title": "Care Ref",
+                  "type": "string"
+                },
+                "seller_ref": {
+                  "title": "Seller Ref",
+                  "type": "string"
+                },
+                "training_ref": {
+                  "title": "Training Ref",
+                  "type": "string"
+                },
+                "wig_care_ref": {
+                  "title": "Wig Care Ref",
+                  "type": "string"
+                },
+                "wig_ref": {
+                  "title": "Wig Ref",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "training_ref",
+                "seller_ref",
+                "care_ref",
+                "wig_ref",
+                "wig_care_ref"
+              ],
+              "title": "BrandSoldParams",
+              "type": "object"
+            }
+          },
+          "required": [
+            "brand_sold"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "default_when_known": {
+              "additionalProperties": false,
+              "properties": {
+                "field": {
+                  "title": "Field",
+                  "type": "string"
+                },
+                "set_to": {
+                  "title": "Set To",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "field",
+                "set_to"
+              ],
+              "title": "DefaultWhenKnownParams",
+              "type": "object"
+            }
+          },
+          "required": [
+            "default_when_known"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "luxury_medical_evidence": {
+              "additionalProperties": false,
+              "properties": {
+                "insurance_action_ref": {
+                  "title": "Insurance Action Ref",
+                  "type": "string"
+                },
+                "insurance_ref": {
+                  "title": "Insurance Ref",
+                  "type": "string"
+                },
+                "medical_ref": {
+                  "title": "Medical Ref",
+                  "type": "string"
+                },
+                "min_price": {
+                  "exclusiveMinimum": 0,
+                  "title": "Min Price",
+                  "type": "integer"
+                },
+                "set_to": {
+                  "title": "Set To",
+                  "type": "string"
+                },
+                "value": {
+                  "title": "Value",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "value",
+                "set_to",
+                "min_price",
+                "medical_ref",
+                "insurance_ref",
+                "insurance_action_ref"
+              ],
+              "title": "LuxuryMedicalEvidenceParams",
+              "type": "object"
+            }
+          },
+          "required": [
+            "luxury_medical_evidence"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "min_confidence": {
+              "additionalProperties": false,
+              "properties": {
+                "min": {
+                  "description": "Lowest confidence that still counts.",
+                  "maximum": 1,
+                  "minimum": 0,
+                  "title": "Min",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "min"
+              ],
+              "title": "MinConfidenceParams",
+              "type": "object"
+            }
+          },
+          "required": [
+            "min_confidence"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "other_neutral": {
+              "additionalProperties": false,
+              "properties": {
+                "equals": {
+                  "title": "Equals",
+                  "type": "string"
+                },
+                "field": {
+                  "title": "Field",
+                  "type": "string"
+                },
+                "set_to": {
+                  "title": "Set To",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "field",
+                "equals",
+                "set_to"
+              ],
+              "title": "OtherNeutralParams",
+              "type": "object"
+            }
+          },
+          "required": [
+            "other_neutral"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "quote_in_page": {
+              "additionalProperties": false,
+              "properties": {
+                "name_patterns": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "Value -> regular expression the quote must match (case-insensitive), for example the brand name. Must cover every declared value.",
+                  "title": "Name Patterns"
+                },
+                "page_signals": {
+                  "default": false,
+                  "description": "Also accept a quote that matches a link or image signal.",
+                  "title": "Page Signals",
+                  "type": "boolean"
+                },
+                "values": {
+                  "anyOf": [
+                    {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "Check only these values (default: every known value).",
+                  "title": "Values"
+                }
+              },
+              "title": "QuoteInPageParams",
+              "type": "object"
+            }
+          },
+          "required": [
+            "quote_in_page"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "reject_seasonal_sale": {
+              "additionalProperties": false,
+              "properties": {
+                "budget_ref": {
+                  "title": "Budget Ref",
+                  "type": "string"
+                },
+                "sale_ref": {
+                  "title": "Sale Ref",
+                  "type": "string"
+                },
+                "set_to": {
+                  "title": "Set To",
+                  "type": "string"
+                },
+                "value": {
+                  "title": "Value",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "value",
+                "set_to",
+                "sale_ref",
+                "budget_ref"
+              ],
+              "title": "RejectSeasonalSaleParams",
+              "type": "object"
+            }
+          },
+          "required": [
+            "reject_seasonal_sale"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "require_evidence": {
+              "additionalProperties": false,
+              "properties": {},
+              "title": "RequireEvidenceParams",
+              "type": "object"
+            }
+          },
+          "required": [
+            "require_evidence"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "sales_pages_only": {
+              "additionalProperties": false,
+              "properties": {
+                "exclude_url_parts": {
+                  "description": "Evidence from a URL containing any of these (lower case) is dropped.",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "title": "Exclude Url Parts",
+                  "type": "array"
+                }
+              },
+              "required": [
+                "exclude_url_parts"
+              ],
+              "title": "SalesPagesOnlyParams",
+              "type": "object"
+            }
+          },
+          "required": [
+            "sales_pages_only"
+          ],
+          "type": "object"
+        }
+      ],
+      "title": "VerifierCall"
+    }
+  },
+  "$id": "https://github.com/Pillow2403/openleadscore/rulesets/schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "One scoring profile. Labels are evaluated top to bottom; the first match wins.",
+  "properties": {
+    "company_exclusions": {
+      "$ref": "#/$defs/CompanyExclusions",
+      "description": "Exclusions by the user's company data for leads from a CRM or a leads file (internal, test, existing customer; BL-069). Checked with domain_exclusions and no_contact_info in the order internal, domain exclusions, no_contact_info, test, existing_customer."
+    },
+    "currencies": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Currencies"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "description": {
+      "title": "Description",
+      "type": "string"
+    },
+    "discovery": {
+      "additionalProperties": {
+        "$ref": "#/$defs/DiscoveryType"
+      },
+      "description": "Business types `ols discover` looks for, by name, with their OSM tag filters (ADR-0015). Not part of ruleset_version or fit_version.",
+      "title": "Discovery",
+      "type": "object"
+    },
+    "domain_exclusions": {
+      "default": [],
+      "description": "Checked before research, in order: a lead on a listed domain is excluded with the rule's reason and its website is not fetched; a website that redirects to a listed domain is not followed.",
+      "items": {
+        "$ref": "#/$defs/DomainExclusion"
+      },
+      "title": "Domain Exclusions",
+      "type": "array"
+    },
+    "engagement": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/EngagementRules"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Points for recent events. A ruleset has this or readiness."
+    },
+    "exclusions": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Exclusions",
+      "type": "array"
+    },
+    "extends": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Path (relative to this file) of a ruleset whose sections this one starts from; each section given here replaces the inherited one, `null` removes it (ADR-0016).",
+      "title": "Extends"
+    },
+    "fit_exclusions": {
+      "default": [],
+      "description": "Checked in order after the lead's own exclusion: the first whose condition holds on the verified fit values excludes the lead with its reason.",
+      "items": {
+        "$ref": "#/$defs/FitExclusion"
+      },
+      "title": "Fit Exclusions",
+      "type": "array"
+    },
+    "fit_fields": {
+      "additionalProperties": {
+        "$ref": "#/$defs/FitField"
+      },
+      "title": "Fit Fields",
+      "type": "object"
+    },
+    "fit_rules": {
+      "items": {
+        "$ref": "#/$defs/FitRule"
+      },
+      "title": "Fit Rules",
+      "type": "array"
+    },
+    "groups": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "title": "Groups",
+      "type": "object"
+    },
+    "keywords": {
+      "additionalProperties": {
+        "items": {
+          "$ref": "#/$defs/KeywordEntry"
+        },
+        "type": "array"
+      },
+      "description": "Named keyword sets for verifiers (`*_ref` params), one entry per language.",
+      "title": "Keywords",
+      "type": "object"
+    },
+    "labels": {
+      "items": {
+        "$ref": "#/$defs/LabelRule"
+      },
+      "minItems": 1,
+      "title": "Labels",
+      "type": "array"
+    },
+    "llm": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/LlmConfig"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Prompt files and the shape of the LLM's JSON answer (fit stage)."
+    },
+    "page_scan": {
+      "$ref": "#/$defs/PageScanConfig",
+      "description": "Link words, value mentions and association signals for downloaded pages."
+    },
+    "profile": {
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "title": "Profile",
+      "type": "string"
+    },
+    "readiness": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Readiness"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Points for signals found by code, for leads without events (ADR-0016). A ruleset has this or engagement."
+    },
+    "regions": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Region"
+      },
+      "description": "Markets the fit stage runs for: keyword languages and price reader.",
+      "title": "Regions",
+      "type": "object"
+    },
+    "score": {
+      "$ref": "#/$defs/ScoreBounds"
+    }
+  },
+  "required": [
+    "profile",
+    "description",
+    "fit_fields",
+    "fit_rules",
+    "score",
+    "labels"
+  ],
+  "title": "openleadscore ruleset",
+  "type": "object"
+}

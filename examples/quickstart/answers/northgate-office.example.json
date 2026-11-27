@@ -1,0 +1,59 @@
+[
+  {
+    "business_type": {
+      "value": "office_supplier",
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "quote": "Northgate Office Coffee supplies coffee machines, beans and breakroom snacks to offices.",
+          "url": "https://northgate-office.example/"
+        }
+      ]
+    },
+    "brands": [],
+    "segment": {
+      "value": "neutral",
+      "confidence": 0.8,
+      "evidence": []
+    },
+    "rationale": "A company that supplies coffee and machines to offices."
+  },
+  {
+    "business_type": {
+      "value": "office_supplier",
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "quote": "Northgate Office Coffee supplies coffee machines, beans and breakroom snacks to offices.",
+          "url": "https://northgate-office.example/"
+        }
+      ]
+    },
+    "brands": [],
+    "segment": {
+      "value": "neutral",
+      "confidence": 0.8,
+      "evidence": []
+    },
+    "rationale": "A company that supplies coffee and machines to offices."
+  },
+  {
+    "business_type": {
+      "value": "office_supplier",
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "quote": "Northgate Office Coffee supplies coffee machines, beans and breakroom snacks to offices.",
+          "url": "https://northgate-office.example/"
+        }
+      ]
+    },
+    "brands": [],
+    "segment": {
+      "value": "neutral",
+      "confidence": 0.8,
+      "evidence": []
+    },
+    "rationale": "A company that supplies coffee and machines to offices."
+  }
+]

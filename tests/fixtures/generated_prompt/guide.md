@@ -1,0 +1,2 @@
+- `tea_room`: a place whose main business is serving tea.
+- `cafe`: a place whose main business is serving coffee, with tea on the menu.

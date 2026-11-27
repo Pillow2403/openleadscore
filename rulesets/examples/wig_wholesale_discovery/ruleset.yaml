@@ -1,0 +1,43 @@
+# Wig and hair system wholesale, for leads found through discovery (BL-005): the production
+# profile wig_wholesale with readiness in place of engagement (R-11, ADR-0016). Discovered leads
+# have no engagement events, so engagement would give every one of them 0.
+#
+# Everything not written here is inherited unchanged from wig_wholesale: fit fields, questions,
+# verifiers, keywords, regions, page scan, llm, fit rules, groups, score bounds, domain and fit
+# exclusions, discovery types, and the description, which opens the generated prompt (R-18).
+# Because the prompt and the fit sections are the same, the fit_version is the same, so research
+# done for one profile is cached for both. Labels are those of wig_wholesale with a lower Warm
+# threshold (below).
+#
+# The readiness weights below are an UNTESTED HYPOTHESIS. They will be adjusted once sales has
+# contacted discovered leads and the promotion rate by label has been measured (BACKLOG).
+
+extends: ../wig_wholesale/ruleset.yaml
+profile: wig_wholesale_discovery
+
+engagement: null         # removed: discovered leads have no events
+
+readiness:               # signals found by code (no LLM); weights: untested hypothesis
+  max_points: 20
+  signals:
+    - {id: R-ONLINE-STORE, type: has_online_store, points: 8}      # the website links to a shop page
+    - {id: R-EMAIL, type: has_email, points: 6, group: contact}    # any email, free providers too
+    - {id: R-PHONE, type: has_phone, points: 3, group: contact}    # counts only without an email
+    - {id: R-LOCATIONS, type: location_count_gte, params: {min: 2}, points: 6}   # 2+ places
+  flags:
+    # No email and no phone: the lead is still scored and labelled as usual, never Excluded.
+    - {flag: needs_contact, when_none_of: [R-EMAIL, R-PHONE]}
+
+# no_contact_info is left out on purpose: a discovered lead without contact details is flagged
+# needs_contact (above) instead of being excluded. The other reasons and their order are those of
+# wig_wholesale.
+exclusions: [internal, competitor, test, blacklisted, existing_customer, duplicate]
+
+# Labels of wig_wholesale with Warm from 35 instead of 40 (R-15): a reachable wig shop that sells
+# no competitor brand reaches at most 39 (wig_specialist 25, online store 8, email 6).
+labels:                  # evaluated top to bottom, first match wins
+  - {label: Excluded,     when: excluded}
+  - {label: Needs Review, when: {field_unknown: business_type}}
+  - {label: Hot,          when: {total_gte: 60, field_in_group: {business_type: hair_industry}}}
+  - {label: Warm,         when: {total_gte: 35}}
+  - {label: Cold,         when: always}     # Cold = call later, not discard

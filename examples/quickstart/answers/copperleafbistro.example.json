@@ -1,0 +1,107 @@
+[
+  {
+    "business_type": {
+      "value": "restaurant",
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "quote": "Copperleaf Bistro is a brunch restaurant serving seasonal plates, fresh bread and coffee.",
+          "url": "https://copperleafbistro.example/"
+        }
+      ]
+    },
+    "brands": [
+      {
+        "brand": "Lantern Peak",
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "quote": "Every cup of coffee at Copperleaf is brewed with Lantern Peak beans.",
+            "url": "https://copperleafbistro.example/"
+          }
+        ]
+      }
+    ],
+    "segment": {
+      "value": "premium",
+      "confidence": 0.8,
+      "evidence": [
+        {
+          "quote": "Our tasting menu pairs each course with a single-origin coffee or a natural wine.",
+          "url": "https://copperleafbistro.example/"
+        }
+      ]
+    },
+    "rationale": "A brunch restaurant with a high-end tasting menu and one coffee brand."
+  },
+  {
+    "business_type": {
+      "value": "restaurant",
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "quote": "Copperleaf Bistro is a brunch restaurant serving seasonal plates, fresh bread and coffee.",
+          "url": "https://copperleafbistro.example/"
+        }
+      ]
+    },
+    "brands": [
+      {
+        "brand": "Lantern Peak",
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "quote": "Every cup of coffee at Copperleaf is brewed with Lantern Peak beans.",
+            "url": "https://copperleafbistro.example/"
+          }
+        ]
+      }
+    ],
+    "segment": {
+      "value": "premium",
+      "confidence": 0.8,
+      "evidence": [
+        {
+          "quote": "Our tasting menu pairs each course with a single-origin coffee or a natural wine.",
+          "url": "https://copperleafbistro.example/"
+        }
+      ]
+    },
+    "rationale": "A brunch restaurant with a high-end tasting menu and one coffee brand."
+  },
+  {
+    "business_type": {
+      "value": "restaurant",
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "quote": "Copperleaf Bistro is a brunch restaurant serving seasonal plates, fresh bread and coffee.",
+          "url": "https://copperleafbistro.example/"
+        }
+      ]
+    },
+    "brands": [
+      {
+        "brand": "Lantern Peak",
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "quote": "Every cup of coffee at Copperleaf is brewed with Lantern Peak beans.",
+            "url": "https://copperleafbistro.example/"
+          }
+        ]
+      }
+    ],
+    "segment": {
+      "value": "premium",
+      "confidence": 0.8,
+      "evidence": [
+        {
+          "quote": "Our tasting menu pairs each course with a single-origin coffee or a natural wine.",
+          "url": "https://copperleafbistro.example/"
+        }
+      ]
+    },
+    "rationale": "A brunch restaurant with a high-end tasting menu and one coffee brand."
+  }
+]

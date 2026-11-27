@@ -1,0 +1,137 @@
+[
+  {
+    "business_type": {
+      "value": "specialty_cafe",
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "quote": "Lantern Street Espresso is a specialty coffee bar serving single-origin espresso and pour-overs.",
+          "url": "https://lanternstreet.example/"
+        }
+      ]
+    },
+    "brands": [
+      {
+        "brand": "Lantern Peak",
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "quote": "Our house espresso is roasted by Lantern Peak, and our decaf comes from Ember Hollow.",
+            "url": "https://lanternstreet.example/"
+          }
+        ]
+      },
+      {
+        "brand": "Ember Hollow",
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "quote": "Our house espresso is roasted by Lantern Peak, and our decaf comes from Ember Hollow.",
+            "url": "https://lanternstreet.example/"
+          }
+        ]
+      }
+    ],
+    "segment": {
+      "value": "premium",
+      "confidence": 0.8,
+      "evidence": [
+        {
+          "quote": "Try our tasting flight of three single-origin pour-overs, served with notes from the barista.",
+          "url": "https://lanternstreet.example/"
+        }
+      ]
+    },
+    "rationale": "A specialty coffee bar with single-origin flights and two roaster partners."
+  },
+  {
+    "business_type": {
+      "value": "specialty_cafe",
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "quote": "Lantern Street Espresso is a specialty coffee bar serving single-origin espresso and pour-overs.",
+          "url": "https://lanternstreet.example/"
+        }
+      ]
+    },
+    "brands": [
+      {
+        "brand": "Lantern Peak",
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "quote": "Our house espresso is roasted by Lantern Peak, and our decaf comes from Ember Hollow.",
+            "url": "https://lanternstreet.example/"
+          }
+        ]
+      },
+      {
+        "brand": "Ember Hollow",
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "quote": "Our house espresso is roasted by Lantern Peak, and our decaf comes from Ember Hollow.",
+            "url": "https://lanternstreet.example/"
+          }
+        ]
+      }
+    ],
+    "segment": {
+      "value": "premium",
+      "confidence": 0.8,
+      "evidence": [
+        {
+          "quote": "Try our tasting flight of three single-origin pour-overs, served with notes from the barista.",
+          "url": "https://lanternstreet.example/"
+        }
+      ]
+    },
+    "rationale": "A specialty coffee bar with single-origin flights and two roaster partners."
+  },
+  {
+    "business_type": {
+      "value": "specialty_cafe",
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "quote": "Lantern Street Espresso is a specialty coffee bar serving single-origin espresso and pour-overs.",
+          "url": "https://lanternstreet.example/"
+        }
+      ]
+    },
+    "brands": [
+      {
+        "brand": "Lantern Peak",
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "quote": "Our house espresso is roasted by Lantern Peak, and our decaf comes from Ember Hollow.",
+            "url": "https://lanternstreet.example/"
+          }
+        ]
+      },
+      {
+        "brand": "Ember Hollow",
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "quote": "Our house espresso is roasted by Lantern Peak, and our decaf comes from Ember Hollow.",
+            "url": "https://lanternstreet.example/"
+          }
+        ]
+      }
+    ],
+    "segment": {
+      "value": "premium",
+      "confidence": 0.8,
+      "evidence": [
+        {
+          "quote": "Try our tasting flight of three single-origin pour-overs, served with notes from the barista.",
+          "url": "https://lanternstreet.example/"
+        }
+      ]
+    },
+    "rationale": "A specialty coffee bar with single-origin flights and two roaster partners."
+  }
+]

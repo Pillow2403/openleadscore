@@ -1,0 +1,59 @@
+[
+  {
+    "business_type": {
+      "value": "roaster",
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "quote": "Ridgeline Roasters roasts small batches of coffee beans every week and sells them wholesale.",
+          "url": "https://ridgeline-roasters.example/"
+        }
+      ]
+    },
+    "brands": [],
+    "segment": {
+      "value": "neutral",
+      "confidence": 0.8,
+      "evidence": []
+    },
+    "rationale": "A coffee roaster selling its own beans wholesale: a competitor."
+  },
+  {
+    "business_type": {
+      "value": "roaster",
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "quote": "Ridgeline Roasters roasts small batches of coffee beans every week and sells them wholesale.",
+          "url": "https://ridgeline-roasters.example/"
+        }
+      ]
+    },
+    "brands": [],
+    "segment": {
+      "value": "neutral",
+      "confidence": 0.8,
+      "evidence": []
+    },
+    "rationale": "A coffee roaster selling its own beans wholesale: a competitor."
+  },
+  {
+    "business_type": {
+      "value": "roaster",
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "quote": "Ridgeline Roasters roasts small batches of coffee beans every week and sells them wholesale.",
+          "url": "https://ridgeline-roasters.example/"
+        }
+      ]
+    },
+    "brands": [],
+    "segment": {
+      "value": "neutral",
+      "confidence": 0.8,
+      "evidence": []
+    },
+    "rationale": "A coffee roaster selling its own beans wholesale: a competitor."
+  }
+]

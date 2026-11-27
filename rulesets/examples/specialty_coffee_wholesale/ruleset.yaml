@@ -1,0 +1,123 @@
+# Specialty coffee wholesale: a FICTIONAL example (BL-065). A roaster that sells beans wholesale
+# to cafes scores the businesses it could supply. Every brand name below is invented; no real
+# company is meant. See README.md next to this file for what each section does.
+
+profile: specialty_coffee_wholesale
+description: >-
+  Fictional specialty coffee roaster selling wholesale beans to cafes, restaurants and offices.
+
+fit_fields:
+  business_type:
+    question: "What type of business is this?"
+    type: enum
+    values: [specialty_cafe, roaster, restaurant, grocery, office_supplier, other]
+    unknown_allowed: true
+    verifiers:
+      - min_confidence: {min: 0.6}
+      - require_evidence: {}
+  brands_sold:
+    question: "Which of these coffee brands does the business sell or serve?"
+    type: multi_enum
+    values: [Ember Hollow, Lantern Peak, Thistlemoor]   # invented brands of other roasters
+    verifiers:
+      - min_confidence: {min: 0.6}
+      - sales_pages_only: {exclude_url_parts: [/blog, /news, /press]}
+      - quote_in_page:
+          name_patterns:     # the quote must name the brand
+            Ember Hollow: '\bember[\s\-_.]*hollow\b'
+            Lantern Peak: '\blantern[\s\-_.]*peak\b'
+            Thistlemoor: '\bthistle[\s\-_.]*moor\b'
+  segment:
+    question: "Which market segment does the business serve?"
+    type: enum
+    values: [premium, budget, neutral]
+    verifiers:
+      - accept_without_evidence: {values: [neutral]}
+      - min_confidence: {min: 0.6}
+      - require_evidence: {}
+      - reject_seasonal_sale: {value: budget, set_to: neutral, sale_ref: sale_words,
+                               budget_ref: budget_words}
+      - other_neutral: {field: business_type, equals: other, set_to: neutral}
+      - default_when_known: {field: business_type, set_to: neutral}
+
+regions:
+  US:
+    languages: [en, es]   # many US cafes publish in Spanish too
+    prices: us_dollar
+    countries: [US]
+
+page_scan:
+  link_words:   # industry words for related pages, added to the generic words in code
+    shop:
+      - {lang: "*", words: [coffee, beans, espresso]}
+      - {lang: es, words: [café, granos]}
+    services:
+      - {lang: en, words: [catering, wholesale, office-coffee]}
+      - {lang: es, words: [mayoreo, catering]}
+  mentions: {field: brands_sold, max_per_value: 5, snippet_chars: 120}
+
+keywords:   # regular expressions, matched on lower-case text; one entry per language
+  sale_words:     # a sale or promotion is not a budget positioning
+    - {lang: en, pattern: '(\d+\s*%\s*off|\b(sale|promo(tion)?s?|coupons?|happy hour|deals?)\b)'}
+    - {lang: es, pattern: '(\d+\s*%\s*de descuento|\b(oferta|promoci(ón|on)|cup(ón|on)|rebaja)\b)'}
+  budget_words:   # a clear budget positioning
+    - {lang: en, pattern: '\b(cheapest|lowest prices?|budget|bargains?|value menu|\$1 coffee)\b'}
+    - {lang: es, pattern: '\b(más barato|mas barato|precios bajos|económico|economico)\b'}
+
+llm:   # no template: the prompt is generated from this file and guide.md (ADR-0020)
+  response:
+    name: CoffeeFitOutput
+    answers:   # the JSON keys the model returns, in this order
+      - {key: business_type, field: business_type, object: BusinessTypeField}
+      - key: brands
+        field: brands_sold
+        object: BrandField
+        description: Only coffee brands the business clearly sells or serves
+        value_key: brand
+        value_description: "One of: Ember Hollow, Lantern Peak, Thistlemoor"
+      - {key: segment, field: segment, object: SegmentField, default: neutral}   # no sign: neutral
+      - key: rationale
+        description: One short sentence explaining the classification
+
+groups:
+  coffee_service: [specialty_cafe, restaurant, office_supplier]
+
+fit_rules:               # max Fit = 60
+  - id: F-TYPE
+    field: business_type
+    points: {specialty_cafe: 30, restaurant: 15, office_supplier: 15, grocery: 10, roaster: 0,
+             other: 0}   # another roaster roasts its own beans
+  - id: F-BRAND           # already buys from a specialty roaster: used to wholesale coffee
+    field: brands_sold
+    count_points: {"1": 10, "2+": 20}
+  - id: F-SEGMENT
+    field: segment
+    points: {premium: 10, budget: -10, neutral: 0}
+
+engagement:
+  window_days: 60
+  count: once_per_type
+  points: {sample_request: 30, wholesale_inquiry: 25, price_list_download: 15, email_click: 10,
+           email_open: 5}
+
+score: {min: 0, max: 100}
+
+exclusions: [internal, competitor, no_contact_info, test, existing_customer]
+
+# Leads from a CRM or a leads file: the logic is here, your own values go in an overlay file
+# that extends this one (rulesets/local.example/my_company.yaml; BL-069). Empty lists do nothing.
+company_exclusions:
+  internal_domains: []            # internal: your own company's domains
+  test_names: []                  # test: company names such as "test *" ('*' is the only wildcard)
+  test_emails: []                 # test: when every email matches, such as "*@qa.example.com"
+  existing_customer_statuses: []  # existing_customer: CRM statuses of customers
+
+fit_exclusions:          # another roaster is a competitor, not a customer
+  - {reason: competitor, when: {field_in: {business_type: [roaster]}}}
+
+labels:                  # evaluated top to bottom, first match wins
+  - {label: Excluded,     when: excluded}
+  - {label: Needs Review, when: {field_unknown: business_type}}
+  - {label: Hot,          when: {total_gte: 60, field_in_group: {business_type: coffee_service}}}
+  - {label: Warm,         when: {total_gte: 35}}
+  - {label: Cold,         when: always}

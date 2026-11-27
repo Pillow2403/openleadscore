@@ -1,0 +1,150 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Read-only token by default; jobs that need more must ask for it explicitly.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.13.6"
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  lint:
+    name: Lint (ruff)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: uv sync --locked
+      - run: uv run --frozen ruff check --output-format=github .
+      - run: uv run --frozen ruff format --check .
+
+  typecheck:
+    name: Type check (mypy --strict)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: uv sync --locked
+      - run: uv run --frozen mypy
+
+  test:
+    name: Test (pytest + coverage)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: uv sync --locked
+      - run: uv run --frozen pytest --cov --cov-report=term-missing
+      - run: uv run --frozen ols --version
+      - name: Quickstart end to end (offline fixtures, BL-066)
+        run: |
+          uv run --frozen ols quickstart --out quickstart.xlsx
+          uv run --frozen python scripts/check_quickstart.py quickstart.xlsx
+
+  package:
+    name: Package (sdist + wheel, clean install)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      TWINE_VERSION: "7.0.0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+      # The wheel is built from the sdist, so a file missing from the sdist fails here too.
+      - run: uv build --out-dir dist
+      - run: uvx "twine==${TWINE_VERSION}" check --strict dist/*
+      # A venv without the repository: everything ols needs must come from the wheel (BL-067).
+      - name: Install the wheel in a clean venv and run it outside the repository
+        working-directory: ${{ runner.temp }}
+        env:
+          REPO: ${{ github.workspace }}
+        run: |
+          set -eo pipefail
+          uv venv --python "${PYTHON_VERSION}" clean-venv
+          VIRTUAL_ENV=clean-venv uv pip install "${REPO}"/dist/*.whl
+          mkdir run && cd run
+          ../clean-venv/bin/ols --version
+          ../clean-venv/bin/ols ruleset examples
+          ../clean-venv/bin/ols ruleset examples | cut -f2 | while read -r ruleset; do
+            ../clean-venv/bin/ols ruleset validate "${ruleset}"
+          done
+          ../clean-venv/bin/ols quickstart --out /tmp/q.xlsx
+          ../clean-venv/bin/python -I "${REPO}/scripts/check_quickstart.py" /tmp/q.xlsx \
+            "${REPO}/examples/quickstart/expected.csv"
+
+  licenses:
+    name: Dependency licenses
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PIP_LICENSES_VERSION: "5.5.5"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: uv sync --locked
+      # Every installed package (runtime and dev); policy and reasons in scripts/check_licenses.py.
+      - run: |
+          set -o pipefail
+          uv run --frozen --with "pip-licenses==${PIP_LICENSES_VERSION}" \
+            pip-licenses --from=mixed --format=json --ignore-packages openleadscore \
+            | uv run --frozen python scripts/check_licenses.py
+
+  secret-scan:
+    name: Secret scan (gitleaks, full history)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+      GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install pinned gitleaks binary (checksum verified)
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSLO "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
+          echo "${GITLEAKS_SHA256}  ${archive}" | sha256sum --check --strict
+          tar -xzf "${archive}" gitleaks
+          ./gitleaks version
+      - name: Scan full git history
+        run: ./gitleaks git --redact --verbose --no-banner .

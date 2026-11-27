@@ -1,0 +1,4 @@
+# The offline quickstart (BL-066): `uv run ols quickstart`. Everything here is fictional; the
+# answers in answers/ were written by hand for this ruleset, three runs per domain.
+ruleset: ../../rulesets/examples/specialty_coffee_wholesale/ruleset.yaml
+as_of: 2026-11-15T00:00:00Z   # fixed, so the events' ages (60-day window) never change

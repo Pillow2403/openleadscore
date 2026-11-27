@@ -1,0 +1,11 @@
+source_id,company,country,website,email,phone,status,created_at
+L-001,Lantern Street Espresso,US,https://lanternstreet.example,hello@lanternstreet.example,+1 401 555 0101,Lead,2026-09-01T10:00:00Z
+L-002,Harbor Bean Bar,US,harborbeanbar.example,,+1 401 555 0102,Lead,2026-09-02T10:00:00Z
+L-003,Café Brisa,US,https://www.cafebrisa.example/,hola@cafebrisa.example,,Lead,2026-09-03T10:00:00Z
+L-004,Copperleaf Bistro,US,https://copperleafbistro.example,events@copperleafbistro.example,+1 401 555 0104,Lead,2026-09-04T10:00:00Z
+L-005,Northgate Office Coffee,US,,orders@northgate-office.example,+1 401 555 0105,Lead,2026-09-05T10:00:00Z
+L-006,Maple Corner Market,US,maplecorner.example,,+1 401 555 0106,Lead,2026-09-06T10:00:00Z
+L-007,Sunny Side Diner,US,https://sunnyside-diner.example,,+1 401 555 0107,Lead,2026-09-07T10:00:00Z
+L-008,Quiet Pages,US,quietpages.example,books@quietpages.example,,Lead,2026-09-08T10:00:00Z
+L-009,Blank Canvas Cafe,US,blankcanvas-cafe.example,,+1 401 555 0109,Lead,2026-09-09T10:00:00Z
+L-010,Ridgeline Roasters,US,https://ridgeline-roasters.example,sales@ridgeline-roasters.example,,Lead,2026-09-10T10:00:00Z

@@ -1,0 +1,74 @@
+[
+  {
+    "business_type": {
+      "value": "grocery",
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "quote": "Maple Corner Market is a family grocery store with fresh produce, a deli and packaged coffee.",
+          "url": "https://maplecorner.example/"
+        }
+      ]
+    },
+    "brands": [],
+    "segment": {
+      "value": "budget",
+      "confidence": 0.8,
+      "evidence": [
+        {
+          "quote": "We promise the lowest prices in town on everyday groceries.",
+          "url": "https://maplecorner.example/"
+        }
+      ]
+    },
+    "rationale": "A grocery store that sells packaged coffee and positions itself on low prices."
+  },
+  {
+    "business_type": {
+      "value": "grocery",
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "quote": "Maple Corner Market is a family grocery store with fresh produce, a deli and packaged coffee.",
+          "url": "https://maplecorner.example/"
+        }
+      ]
+    },
+    "brands": [],
+    "segment": {
+      "value": "budget",
+      "confidence": 0.8,
+      "evidence": [
+        {
+          "quote": "We promise the lowest prices in town on everyday groceries.",
+          "url": "https://maplecorner.example/"
+        }
+      ]
+    },
+    "rationale": "A grocery store that sells packaged coffee and positions itself on low prices."
+  },
+  {
+    "business_type": {
+      "value": "grocery",
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "quote": "Maple Corner Market is a family grocery store with fresh produce, a deli and packaged coffee.",
+          "url": "https://maplecorner.example/"
+        }
+      ]
+    },
+    "brands": [],
+    "segment": {
+      "value": "budget",
+      "confidence": 0.8,
+      "evidence": [
+        {
+          "quote": "We promise the lowest prices in town on everyday groceries.",
+          "url": "https://maplecorner.example/"
+        }
+      ]
+    },
+    "rationale": "A grocery store that sells packaged coffee and positions itself on low prices."
+  }
+]
